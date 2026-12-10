@@ -1,6 +1,6 @@
 # Fjordheim
 
-Organizador personal en forma de pueblo vikingo en 3D, hecho con [Three.js](https://threejs.org/).
+Organizador personal en forma de pueblo vikingo en 3D, hecho con [Three.js](https://threejs.org/). El pueblo se llama **FarToTheWest**.
 
 - **Proyectos** → casas largas con escudos de su color.
 - **Tareas** → piedras rúnicas (el color de las runas indica la prioridad; las vencidas laten).
@@ -11,6 +11,9 @@ Organizador personal en forma de pueblo vikingo en 3D, hecho con [Three.js](http
 
 ## Funciones
 
+- **Tiempo y hora reales de Madrid**: el cielo, la luz (amanecer, día, atardecer, noche) y el clima (despejado, nubes, niebla, lluvia, nieve, tormenta) siguen a Madrid en directo. La previsión horaria viene de [Open-Meteo](https://open-meteo.com/) (`clima.py`).
+- **Viajes en drakkar**: desde la carta de navegación zarpas a Vinland, Islandia, Jotunheim o Myrkviðr, cada tierra con su paisaje. Puedes asentar un proyecto grande en otra tierra para trabajar en él allí, o viajar solo para cambiar de aires.
+- Interfaz limpia: barra con Añadir, Organizador, Viajar y Más; Leif plegado hasta que le llamas.
 - Organizador con vistas Hoy, Semana, Matriz (Eisenhower), Hábitos, Todas, Proyectos, Ideas, Mercado, Hechas y Saga (estadísticas).
 - Etiquetas de contexto (`@casa`, `@trabajo`) con filtro.
 - Mercado de recompensas: ganas oro con tareas, hábitos y enfoque y lo canjeas por premios (`recompensa: cine 60`).
@@ -20,7 +23,7 @@ Organizador personal en forma de pueblo vikingo en 3D, hecho con [Three.js](http
 - Tareas que se repiten (diaria, laborables, semanal, mensual), subtareas y botón «Mañana» para posponer.
 - Modo enfoque (15, 25 o 50 minutos) con registro de minutos.
 - Nivel y renombre al completar tareas, hábitos y sesiones de enfoque; panel de misiones y minimapa.
-- Ciclo de día, atardecer y noche con aurora boreal; la nieve y la niebla aumentan con tu carga de trabajo.
+- Aurora boreal de noche; si eliges el clima «según carga», la nieve y la niebla aumentan con tu trabajo.
 - Música y sonido ambiente generados en el navegador; voz de Leif con síntesis de voz.
 
 ## Uso
@@ -33,7 +36,7 @@ python3 -m http.server 8000
 
 y entra en <http://localhost:8000>.
 
-Fuera de claude.ai los datos se guardan en el `localStorage` del navegador y Leif funciona en modo sencillo (sin IA y sin dictado). Dentro de claude.ai, como artifact, guarda los datos en tu cuenta, Leif usa IA y puedes hablarle por voz.
+Fuera de claude.ai el tiempo de Madrid no se actualiza solo, los datos se guardan en el `localStorage` del navegador y Leif funciona en modo sencillo (sin IA y sin dictado). Dentro de claude.ai, como artifact, guarda los datos en tu cuenta, Leif usa IA y puedes hablarle por voz.
 
 ## Teclas
 
