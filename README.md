@@ -6,12 +6,17 @@ Organizador personal en forma de pueblo vikingo en 3D, hecho con [Three.js](http
 - **Tareas** → piedras rúnicas (el color de las runas indica la prioridad; las vencidas laten).
 - **Ideas** → barcos anclados en el fiordo.
 - **Hábitos** → braseros en la plaza; la llama crece con la racha.
-- **Leif** → consejero junto a la hoguera: resume tu carga de trabajo, propone por dónde empezar y planifica la semana.
+- **Recompensas** → puestos del mercado que compras con el oro que ganas cumpliendo.
+- **Leif** → consejero junto a la hoguera: resume tu carga de trabajo, propone por dónde empezar, planifica la semana, recuerda lo que le cuentas de ti y hace lluvias de ideas contigo.
 
 ## Funciones
 
-- Organizador con vistas Hoy, Semana, Hábitos, Todas, Proyectos, Ideas, Hechas y Saga (estadísticas).
-- Añadido rápido en lenguaje natural: `Pagar el alquiler el viernes alta 30min #mudanza`, `Gimnasio cada lunes 1h`, `hábito: leer 20 minutos`, `idea: …`, `proyecto: …`.
+- Organizador con vistas Hoy, Semana, Matriz (Eisenhower), Hábitos, Todas, Proyectos, Ideas, Mercado, Hechas y Saga (estadísticas).
+- Etiquetas de contexto (`@casa`, `@trabajo`) con filtro.
+- Mercado de recompensas: ganas oro con tareas, hábitos y enfoque y lo canjeas por premios (`recompensa: cine 60`).
+- «Mi pueblo»: nombre del pueblo, cómo te llama Leif, su carácter (cercano, sabio, épico, directo), clima, luz y construcciones que se desbloquean por nivel (mercado, estatua de Odín, drakkar, arco de runas, Yggdrasil, faro).
+- Mundo vivo e interactivo: aldeanos con nombre que te hablan de tus cosas, perro, gallinas, ovejas, ciervos, gaviotas y peces que saltan; la torre abre el modo enfoque, el muelle tus ideas, el mercado tus recompensas, etc.
+- Añadido rápido en lenguaje natural: `Pagar el alquiler el viernes alta 30min #mudanza`, `Gimnasio cada lunes 1h`, `hábito: leer 20 minutos`, `idea: …`, `proyecto: …`, `recompensa: … 40`, `@etiqueta`.
 - Tareas que se repiten (diaria, laborables, semanal, mensual), subtareas y botón «Mañana» para posponer.
 - Modo enfoque (15, 25 o 50 minutos) con registro de minutos.
 - Nivel y renombre al completar tareas, hábitos y sesiones de enfoque; panel de misiones y minimapa.
