@@ -14,6 +14,9 @@ Organizador personal en forma de pueblo vikingo en 3D, hecho con [Three.js](http
 - **Tiempo y hora reales de Madrid**: el cielo, la luz (amanecer, día, atardecer, noche) y el clima (despejado, nubes, niebla, lluvia, nieve, tormenta) siguen a Madrid en directo. La previsión horaria viene de [Open-Meteo](https://open-meteo.com/) (`clima.py`).
 - **Viajes en drakkar**: desde la carta de navegación zarpas a Vinland, Islandia, Jotunheim o Myrkviðr, cada tierra con su paisaje. Puedes asentar un proyecto grande en otra tierra para trabajar en él allí, o viajar solo para cambiar de aires.
 - Interfaz limpia: barra con Añadir, Organizador, Viajar y Más; Leif plegado hasta que le llamas.
+- **Mi casa**: tu propia vivienda junto a la muralla oeste. Elige entre cabaña de troncos, casa larga, casa de turba, salón del jarl o torre de piedra (algunas se desbloquean por nivel); cambia tejado (paja, tejas, hierba, pizarra), madera, color y emblema, y decora el jardín con 17 objetos (barriles, huerto, pozo, colmenas, tótem, oso tallado…) tocando sus huecos.
+- **Gráficos**: casas largas con muros curvos, tejado arqueado y dragones tallados; drakkars con casco de tablas, remos, escudos y mascarón; pinos por pisos y árboles frondosos que se mecen con el viento; hierba, rocas y montañas con crestas; texturas con relieve.
+- **Cada tierra es distinta**: relieve propio (colinas suaves en Vinland, terrazas de lava en Islandia, picos gigantes en Jotunheim, lomas boscosas en Myrkviðr), árboles, tejados y monumentos propios (géiseres, columnas de basalto y fuentes termales; ruinas y la cabeza de un gigante helado; árboles ancestrales y un círculo de piedras rúnicas).
 - Organizador con vistas Hoy, Semana, Matriz (Eisenhower), Hábitos, Todas, Proyectos, Ideas, Mercado, Hechas y Saga (estadísticas).
 - Etiquetas de contexto (`@casa`, `@trabajo`) con filtro.
 - Mercado de recompensas: ganas oro con tareas, hábitos y enfoque y lo canjeas por premios (`recompensa: cine 60`).
