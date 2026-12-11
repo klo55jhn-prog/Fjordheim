@@ -1,0 +1,56 @@
+name: Oído de Leif (Whisper)
+
+# Compila whisper-cli (transcripción de voz sin internet) para cada sistema y lo publica
+# en la release "herramientas". La app lo descarga la primera vez que usas el micro.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/whisper.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  WHISPER: v1.9.6
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            plat: linux
+          - os: macos-latest
+            plat: macos
+          - os: windows-latest
+            plat: windows
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compilar
+        run: |
+          git clone --depth 1 --branch "$WHISPER" https://github.com/ggml-org/whisper.cpp wcpp
+          cd wcpp
+          EXTRA=()
+          if [ "${{ matrix.plat }}" = "macos" ]; then EXTRA=("-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DGGML_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0); fi
+          if [ "${{ matrix.plat }}" = "windows" ]; then EXTRA=(-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded); fi
+          cmake -B build -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release "${EXTRA[@]}"
+          cmake --build build --config Release -j 4 --target whisper-cli
+          mkdir -p ../out
+          if [ "${{ matrix.plat }}" = "windows" ]; then cp build/bin/Release/whisper-cli.exe ../out/; else cp build/bin/whisper-cli ../out/; fi
+      - name: Probar
+        run: |
+          if [ "${{ matrix.plat }}" = "windows" ]; then ./out/whisper-cli.exe -h 2>&1 | head -3; else ./out/whisper-cli -h 2>&1 | head -3; file out/whisper-cli || true; fi
+      - name: Empaquetar y publicar
+        run: |
+          cd out
+          if [ "${{ matrix.plat }}" = "windows" ]; then 7z a -tzip ../whisper-windows.zip whisper-cli.exe; else zip -q ../whisper-${{ matrix.plat }}.zip whisper-cli; fi
+          cd ..
+          gh release view herramientas >/dev/null 2>&1 || gh release create herramientas --title "Herramientas de la app" --notes "Programas que la app descarga sola cuando los necesita." --latest=false || true
+          gh release upload herramientas whisper-${{ matrix.plat }}.zip --clobber

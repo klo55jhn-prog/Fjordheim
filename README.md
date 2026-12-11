@@ -29,42 +29,48 @@ Organizador personal en forma de pueblo vikingo en 3D, hecho con [Three.js](http
 - Aurora boreal de noche; si eliges el clima «según carga», la nieve y la niebla aumentan con tu trabajo.
 - Música y sonido ambiente generados en el navegador; voz de Leif con síntesis de voz.
 
-## App de escritorio (Windows, Mac y Linux)
+## App nativa (Mac, Windows y Linux)
 
-Descarga el instalador de la última versión en **[Releases](https://github.com/klo55jhn-prog/Fjordheim/releases/latest)**:
+FarToTheWest es una app nativa hecha con el motor de juegos [Godot](https://godotengine.org) (carpeta `app/`):
 
-- Windows: `FarToTheWest-Setup-x.y.z.exe`
-- Mac: `FarToTheWest-x.y.z-arm64.dmg` (Apple Silicon) o `-x64.dmg` (Intel). La app no está firmada: la primera vez, clic derecho → Abrir.
-- Linux: `FarToTheWest-x.y.z.AppImage`
+- **Mundo 3D de verdad:** luz y sombras en tiempo real, niebla volumétrica, agua con olas y reflejos, cielo con nubes, estrellas y aurora, fuego con chispas y humo, bosque y hierba que se mueven con el viento, nieve y lluvia según el tiempo real de Madrid, y día y noche según la hora de Madrid.
+- **Base de datos SQLite** en tu equipo (`fartothewest.db`) con proyectos, tareas, ideas, hábitos, ajustes, recuerdos y conversación de Leif.
+- **Leif habla y escucha:** voz con las voces del sistema (en Mac, por ejemplo, Jorge o Diego) y micro (mantén pulsado el botón o la tecla `V`). Tu voz se transcribe en tu propio equipo con [whisper.cpp](https://github.com/ggml-org/whisper.cpp), sin internet. La primera vez descarga el programa y el modelo de voz (unos 150 MB).
+- **Muchas más conversaciones:** por dónde empezar, plan del día y de la semana, carga de trabajo, ánimo, mitos nórdicos, refranes, chistes, lluvia de ideas, crear, completar o posponer cosas hablando, y memoria de lo que le cuentas. Con una clave de la API de Claude en «Mi pueblo», Leif piensa con IA.
+
+### Descargar
+
+En **[Releases](https://github.com/klo55jhn-prog/Fjordheim/releases/latest)**:
+
+- Mac: `FarToTheWest-x.y.z-Mac.zip`. Descomprime y arrastra la app a Aplicaciones. Como no está firmada por Apple, la primera vez: clic derecho → Abrir (o Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente).
+- Windows: `FarToTheWest-x.y.z-Windows.zip`. Descomprime y abre `FarToTheWest.exe`.
+- Linux: `FarToTheWest-x.y.z-Linux.tar.gz`.
 
 ### Se actualiza sola
 
-La app es una carcasa ligera (Electron, carpeta `desktop/`) que, al abrirse y cada 15 minutos, descarga el `index.html` más reciente de este repositorio. Cada cambio subido a `main` llega a la app sin reinstalar nada: si está abierta, aparece el aviso «Hay una versión nueva de tu pueblo · Actualizar ahora». Sin internet usa la última versión guardada. La propia carcasa también se actualiza sola en Windows y Linux.
+El ejecutable es pequeño y estable (`app/boot/`). Todo lo demás (mundo, organizador, Leif) va en un **paquete de contenido** que GitHub Actions publica en la release `contenido` con cada cambio en `app/`. Al abrirse, la app comprueba si hay un paquete nuevo, lo descarga y lo carga. Nunca hace falta reinstalar, salvo si cambia el propio arranque.
 
 ### Pedir cambios desde la app
 
-En **Más → Pedir un cambio** (o en «Mi pueblo») describes lo que quieres. Se abre una petición (issue con la etiqueta `mejora`) en este repositorio; una tarea programada la aplica, la sube a `main` y cierra la petición. La app la recibe sola.
+En «Mi pueblo» → **Pedir un cambio** describes lo que quieres. Se abre una petición (issue con la etiqueta `mejora`) en este repositorio; una tarea programada la aplica, la sube a `main` y cierra la petición. La app la recibe sola al abrirse.
 
-### Datos y Leif
+### Datos
 
-- Los datos se guardan en el equipo. En «Mi pueblo» puedes **exportar** e **importar** una copia (JSON), por ejemplo para pasar tu pueblo de claude.ai a la app.
-- El tiempo de Madrid se descarga directamente de Open-Meteo.
-- Leif responde en modo sencillo; si pegas una clave de la API de Claude en «Mi pueblo», piensa con IA (la clave se guarda solo en ese equipo).
+- «Mi pueblo» → **Exportar copia** / **Importar**. Puedes importar la copia exportada desde la versión web o de claude.ai.
+- Leif solo piensa con IA si pones tu clave de Claude; se guarda únicamente en tu equipo.
 
-### Compilar
+### Desarrollo
 
 ```bash
-cd desktop
-npm ci
-npm start          # probar
-npm run dist       # crear el instalador en desktop/dist
+godot --path app                         # abrir el proyecto (Godot 4.8)
+godot --headless --path app --export-pack "Paquete" ../build/fartothewest.pck
 ```
 
-Para publicar una versión nueva de la carcasa: sube `version` en `desktop/package.json` y haz push a `main`. GitHub Actions (`.github/workflows/app.yml`) compila para Windows, Mac y Linux y publica la release `vX.Y.Z`.
+Workflows: `.github/workflows/godot.yml` (paquete de contenido e instaladores) y `.github/workflows/whisper.yml` (programa de transcripción).
 
-## En el navegador
+## Versión web (index.html)
 
-También es una sola página: abre `index.html` en un navegador moderno o sírvela con `python3 -m http.server 8000`. Dentro de claude.ai, como artifact, guarda los datos en tu cuenta, Leif usa IA y puedes hablarle por voz.
+La primera versión sigue disponible como una sola página: abre `index.html` en un navegador moderno o sírvela con `python3 -m http.server 8000`. Dentro de claude.ai, como artifact, guarda los datos en tu cuenta, Leif usa IA y puedes hablarle por voz.
 
 ## Teclas
 

@@ -1,0 +1,107 @@
+name: App nativa
+
+# Cada cambio en app/ publica un paquete de contenido nuevo (la app lo descarga sola al abrirse).
+# Si cambia el arranque, los ajustes del proyecto, los complementos o el icono, o la versión
+# todavía no tiene instaladores, también se compilan los ejecutables de Windows, Mac y Linux.
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/godot.yml']
+  workflow_dispatch:
+    inputs:
+      ejecutables:
+        description: 'Compilar también los instaladores'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+env:
+  GODOT: "4.8"
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Instalar Godot
+        run: |
+          curl -sSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_linux.x86_64.zip"
+          unzip -q g.zip && sudo mv "Godot_v${GODOT}-stable_linux.x86_64" /usr/local/bin/godot && rm g.zip
+
+      - name: Plantillas de exportación (caché)
+        id: tpl
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates
+          key: godot-templates-${{ env.GODOT }}
+
+      - name: Descargar plantillas
+        if: steps.tpl.outputs.cache-hit != 'true'
+        run: |
+          curl -sSL -o t.tpz "https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_export_templates.tpz"
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT}.stable
+          unzip -q t.tpz -d tpl && mv tpl/templates/* ~/.local/share/godot/export_templates/${GODOT}.stable/ && rm -rf t.tpz tpl
+
+      - name: Importar recursos
+        run: godot --headless --path app --import || true
+
+      - name: Paquete de contenido
+        run: |
+          mkdir -p build
+          godot --headless --path app --export-pack "Paquete" ../build/fartothewest.pck
+          test -s build/fartothewest.pck
+          SHA=$(sha256sum build/fartothewest.pck | cut -d' ' -f1)
+          printf '{"build": %s, "shell": 1, "sha256": "%s", "commit": "%s"}\n' "${{ github.run_number }}" "$SHA" "${GITHUB_SHA::7}" > build/contenido.json
+          cat build/contenido.json
+          gh release view contenido >/dev/null 2>&1 || gh release create contenido --title "Contenido de la app" --notes "Paquete que la app descarga sola al abrirse. No hace falta descargarlo a mano." --latest=false
+          gh release upload contenido build/fartothewest.pck --clobber
+          gh release upload contenido build/contenido.json --clobber
+
+      - name: ¿Hacen falta instaladores nuevos?
+        id: shell
+        run: |
+          VER=$(grep '^config/version=' app/project.godot | cut -d'"' -f2)
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          NEED=false
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.ejecutables }}" = "true" ]; then NEED=true; fi
+          if ! gh release view "v$VER" >/dev/null 2>&1; then NEED=true; fi
+          if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -qE '^app/(boot/|project.godot|export_presets.cfg|addons/|icon\.)'; then NEED=true; fi
+          echo "need=$NEED" >> "$GITHUB_OUTPUT"
+
+      - name: Compilar Windows, Mac y Linux
+        if: steps.shell.outputs.need == 'true'
+        run: |
+          mkdir -p build/windows build/macos build/linux
+          godot --headless --path app --export-release "Windows"
+          godot --headless --path app --export-release "macOS"
+          godot --headless --path app --export-release "Linux"
+          VER=${{ steps.shell.outputs.ver }}
+          (cd build/windows && zip -q -r "../FarToTheWest-$VER-Windows.zip" .)
+          cp build/macos/FarToTheWest.zip "build/FarToTheWest-$VER-Mac.zip"
+          (cd build/linux && tar czf "../FarToTheWest-$VER-Linux.tar.gz" .)
+          ls -la build
+
+      - name: Publicar instaladores
+        if: steps.shell.outputs.need == 'true'
+        run: |
+          VER=${{ steps.shell.outputs.ver }}
+          cat > notes.md <<'NOTAS'
+          FarToTheWest, app nativa hecha con Godot.
+
+          - **Mac:** descomprime y arrastra FarToTheWest a Aplicaciones. La primera vez: clic derecho → Abrir (o Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente).
+          - **Windows:** descomprime y abre FarToTheWest.exe.
+          - **Linux:** descomprime y ejecuta FarToTheWest.x86_64.
+
+          Después se actualiza sola: cada mejora llega al abrir la app.
+          NOTAS
+          if gh release view "v$VER" >/dev/null 2>&1; then
+            gh release upload "v$VER" build/FarToTheWest-$VER-*.* --clobber
+          else
+            gh release create "v$VER" build/FarToTheWest-$VER-*.* --title "FarToTheWest $VER" --notes-file notes.md --latest
+          fi

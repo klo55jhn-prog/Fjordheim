@@ -1,0 +1,41 @@
+; FarToTheWest — proyecto Godot
+config_version=5
+
+[application]
+
+config/name="FarToTheWest"
+config/description="Tu pueblo vikingo para organizarte"
+config/version="2.0.0"
+run/main_scene="res://boot/boot.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="res://icon.png"
+boot_splash/bg_color=Color(0.05, 0.06, 0.08, 1)
+boot_splash/show_image=false
+config/macos_native_icon="res://icon.icns"
+config/windows_native_icon="res://icon.ico"
+
+[audio]
+
+driver/enable_input=true
+general/text_to_speech=true
+
+[display]
+
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/stretch/aspect="expand"
+window/dpi/allow_hidpi=true
+
+[gui]
+
+theme/custom_font="res://fonts/AlegreyaSans-Regular.ttf"
+theme/default_font_antialiasing=1
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/screen_space_aa=1
+environment/volumetric_fog/volume_size=96
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+textures/canvas_textures/default_texture_filter=1
