@@ -1,8 +1,12 @@
 name: App de escritorio
 
+# Se compila cuando cambia la carcasa (carpeta desktop/). La versión sale de desktop/package.json
+# y electron-builder crea la release vX.Y.Z. Los cambios del pueblo (index.html) no necesitan
+# compilar nada: la app los descarga sola.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/app.yml']
   workflow_dispatch:
 
 permissions:

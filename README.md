@@ -60,7 +60,7 @@ npm start          # probar
 npm run dist       # crear el instalador en desktop/dist
 ```
 
-Para publicar una versión nueva de la carcasa: cambia `version` en `desktop/package.json` y sube una etiqueta `vX.Y.Z`. GitHub Actions (`.github/workflows/app.yml`) compila para Windows, Mac y Linux y publica la release.
+Para publicar una versión nueva de la carcasa: sube `version` en `desktop/package.json` y haz push a `main`. GitHub Actions (`.github/workflows/app.yml`) compila para Windows, Mac y Linux y publica la release `vX.Y.Z`.
 
 ## En el navegador
 
