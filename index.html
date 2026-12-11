@@ -334,6 +334,7 @@ body.book #quests,body.det #quests,body.book #mapw,body.det #mapw{display:none}
   <button class="btn" id="btnHome">Mi casa</button>
   <button class="btn" id="btnFocus">Modo enfoque</button>
   <button class="btn" id="btnTown">Mi pueblo</button>
+  <button class="btn" id="btnReq">Pedir un cambio</button>
   <button class="btn" id="btnQuests">Misiones: no</button>
   <button class="btn" id="btnSnd">Sonido: no</button>
   <button class="btn" id="btnQ">Gráficos: alta</button>
@@ -373,6 +374,10 @@ body.book #quests,body.det #quests,body.book #mapw,body.det #mapw{display:none}
     <label>Horas disponibles por semana<input type="number" id="capIn" min="1" max="120" step="1" value="25"></label><p class="hint" id="storeState"></p>
     <div><label>Construcciones</label><p class="hint">Se desbloquean al subir de nivel. Toca un edificio en el mundo para usarlo.</p><div class="bl" id="tBuilds"></div></div>
     <div><label>Lo que Leif recuerda de ti</label><p class="hint">Leif guarda aquí lo que le cuentas de ti para conversar mejor. Puedes borrar o añadir.</p><div id="tMem"></div><div class="memadd"><input id="tMemIn" placeholder="Ej.: trabajo mejor por las mañanas" maxlength="200" aria-label="Nuevo recuerdo"><button type="button" class="btn sm" id="tMemAdd">Añadir</button></div></div>
+    <div><label>App y datos</label><p class="hint">Pide mejoras para la app: se aplican solas y llegan sin volver a descargar nada.</p>
+     <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sm pri" id="tReq">Pedir un cambio</button><button type="button" class="btn sm" id="tExport">Exportar mis datos</button><button type="button" class="btn sm" id="tImport">Importar datos</button><input type="file" id="tImportF" accept="application/json,.json" hidden></div>
+     <p class="hint">Clave de Claude para que Leif piense en la app de escritorio (opcional, se guarda solo en este equipo):</p>
+     <div class="memadd"><input id="tKey" type="password" placeholder="sk-ant-…" autocomplete="off" aria-label="Clave de Claude"><button type="button" class="btn sm" id="tKeySave">Guardar</button></div><p class="hint" id="tKeyS"></p></div>
     <div class="acts"><button type="submit" class="btn pri">Listo</button><button type="button" class="btn" id="tClear">Borrar conversación con Leif</button></div>
   </form>
 </div>
@@ -384,6 +389,17 @@ body.book #quests,body.det #quests,body.book #mapw,body.det #mapw{display:none}
     <p class="hint">Zarpa en tu drakkar. Cada tierra cambia el paisaje. Si asientas allí un proyecto grande, al llegar verás solo ese proyecto y sus runas.</p>
     <div class="vmap"><svg id="vSvg" viewBox="0 0 600 320" role="img" aria-label="Mapa de las tierras"></svg></div>
     <div id="vCard"></div>
+  </form>
+</div>
+<div class="modal" id="reqP" hidden>
+  <form class="glass" id="reqForm">
+    <button type="button" class="x" id="reqX" aria-label="Cerrar">×</button>
+    <h2>Pedir un cambio</h2>
+    <p class="hint">Cuenta qué quieres que cambie o se añada. Tu petición se guarda en GitHub, se programa y la app se actualiza sola: no tendrás que volver a descargarla.</p>
+    <label>Tipo<select id="reqKind"><option value="mejora">Mejora o idea nueva</option><option value="error">Algo no funciona</option><option value="graficos">Gráficos y mundo</option><option value="leif">Leif</option></select></label>
+    <label>Qué quieres, en una frase<input id="reqT" maxlength="120" placeholder="Ej.: que los cuervos se posen en mi casa" required></label>
+    <label>Detalles (opcional)<textarea id="reqD" maxlength="3000" placeholder="Cómo te lo imaginas, dónde, colores…"></textarea></label>
+    <div class="acts"><button class="btn pri" type="submit">Enviar petición</button><button class="btn" type="button" id="reqCancel">Cancelar</button><button class="btn" type="button" id="reqList">Ver mis peticiones</button></div>
   </form>
 </div>
 <aside id="homeP" class="glass" hidden aria-label="Mi casa">
@@ -593,7 +609,7 @@ async function ask(text,localFn){if(busy)return;text=text.trim();if(!text)return
  finally{busy=false;c.scrollTop=c.scrollHeight}}
 function setBrain(on){brain=on;const b=document.querySelector('[data-q="brain"]');b.setAttribute('aria-pressed',on);$('#askIn').placeholder=on?'Cuéntale tu idea o lo que quieres pensar…':'Habla con Leif…';setAi()}
 function setAi(){$('#aiState').textContent=(aiOn?'Tu consejero · piensa con Claude':'Tu consejero · modo sencillo')+(brain?' · lluvia de ideas':'')}
-async function initAi(){try{for(let i=0;i<30&&!window.claude?.use;i++)await new Promise(r=>setTimeout(r,100));const s=window.claude?.use?await window.claude.use('sample'):null;if(s){sampleFn=s;aiOn=true}}catch(e){}setAi()}
+async function initAi(){try{for(let i=0;i<30&&!window.claude?.use;i++)await new Promise(r=>setTimeout(r,100));const s=window.claude?.use?await window.claude.use('sample'):null;if(s){sampleFn=s;aiOn=true}}catch(e){}if(!aiOn&&typeof useKeyAi==='function')useKeyAi();else setAi()}
 
 function restoreChat(){const h=S.leif.hist.slice(-6);if(!h.length)return;const c=$('#chat');const sp=document.createElement('div');sp.className='hist-sep';sp.textContent='La última vez hablamos de…';c.appendChild(sp);
  for(const m of h){const el=addMsg(m.role==='user'?'yo':'leif',m.content);el.parentNode.classList.add('old')}const s2=document.createElement('div');s2.className='hist-sep';s2.textContent='Hoy';c.appendChild(s2)}
@@ -793,7 +809,7 @@ $('#edForm').addEventListener('submit',e=>{e.preventDefault();const f={title:$('
  let it;if(ed.item){it={...ed.item,title:f.title.slice(0,140),notes:f.notes};if(it.type==='reward')it.cost=Math.max(1,Math.min(99999,Math.round(f.cost)));if(it.type==='task'||it.type==='idea')it.tags=f.tags;if(it.type==='task')Object.assign(it,{projectId:f.projectId,priority:f.priority,due:okDate(f.due)?f.due:'',hours:Math.max(.25,f.hours),repeat:REP[f.repeat]?f.repeat:''});if(it.repeat&&!it.due)it.due=ymd(new Date());if(it.type==='project')Object.assign(it,{color:f.color,due:okDate(f.due)?f.due:'',land:f.land==='hogar'?'':f.land})}
  else it=newItem(ed.type,f);
  put(it);closeEd();select(it.id)});
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#homeP').hidden)closeHome();else if(!$('#voyage').hidden)$('#voyage').hidden=true;else if(!menu.hidden)setMenu(false);else if(!$('#town').hidden)$('#town').hidden=true;else if(!$('#editor').hidden)closeEd();else if(S.sel)select(null,false);else if(!$('#book').hidden)openBook(false)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#reqP').hidden)$('#reqP').hidden=true;else if(!$('#homeP').hidden)closeHome();else if(!$('#voyage').hidden)$('#voyage').hidden=true;else if(!menu.hidden)setMenu(false);else if(!$('#town').hidden)$('#town').hidden=true;else if(!$('#editor').hidden)closeEd();else if(S.sel)select(null,false);else if(!$('#book').hidden)openBook(false)}});
 
 function seed(){const d=n=>{const x=new Date();x.setDate(x.getDate()+n);return ymd(x)};let k=0;const mk=(t,f)=>{const i=newItem(t,f);i.createdAt=Date.now()+(k++);return i};
  const p1=mk('project',{title:'Mudanza al piso nuevo',notes:'Entrega de llaves a final de mes.',color:0}),p2=mk('project',{title:'Curso de inglés B2',notes:'Examen en primavera.',color:1}),p3=mk('project',{title:'Web personal',notes:'Portafolio con mis trabajos.',color:3});
@@ -982,7 +998,8 @@ $('#hEmb').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(
 $('#hDeco').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){hSel=b.dataset.d;renderHome()}});
 /* ---------- mi pueblo ---------- */
 function setS(k,v){S.settings={...S.settings,[k]:v};putSettings();renderTown()}
-function renderTown(){const st=S.settings,lv=renown().lv,h=st.hide||{};
+function renderTown(){if(typeof renderApp==='function')try{renderApp()}catch(e){}
+const st=S.settings,lv=renown().lv,h=st.hide||{};
  if(document.activeElement!==$('#tVillage'))$('#tVillage').value=st.village||'';if(document.activeElement!==$('#tName'))$('#tName').value=st.jarl||'';
  setSeg('#tTone',st.tone||'cercano');setSeg('#tWeather',wxPref());setSeg('#tLight',lightPref());
  $('#tBuilds').innerHTML=BUILDS.map(b=>{const un=b.lv<=lv;return`<div class="b${un?'':' lock'}"><div>${esc(b.n)}<small>${esc(b.d)}</small></div>${un?`<button type="button" class="btn sm" data-b="${b.k}" aria-pressed="${!h[b.k]}">${h[b.k]?'Oculto':'Visible'}</button>`:`<small>Nivel ${b.lv}</small>`}</div>`}).join('');
@@ -1002,6 +1019,51 @@ $('#tClear').onclick=()=>{const prev=S.leif.hist;S.leif.hist=[];putLeif();$('#ch
 function worldReady(msg){const b=$('#enter');b.disabled=false;b.textContent='Entrar en Fjordheim';if(msg)$('#intro p').textContent=msg;b.focus()}
 $('#enter').onclick=()=>{const on=$('#sndChk').checked;if(on){AUD=makeAudio();voiceOn=canVoice()}setSndUi();setVoiceUi();
  document.body.classList.add('in');$('#intro').classList.add('out');setTimeout(()=>$('#intro').hidden=true,1300);entered=true;setTimeout(()=>{try{if(!localStorage.getItem('fjordheim.tip7')){localStorage.setItem('fjordheim.tip7','1');toast('Novedad: tu propia casa junto a la muralla oeste. Elígela y decórala en Más → Mi casa.')}}catch(e){}},9000);if(W)W.intro();setTimeout(greet,W?3800:0)};
+
+// ---- App fuera de Claude: tiempo directo, Leif con clave propia, exportar/importar, pedir cambios ----
+const REPO='klo55jhn-prog/Fjordheim',KEYLS='fjordheim.apikey',INAPP=/FarToTheWest-Desktop/.test(navigator.userAgent);
+const OMURL='https://api.open-meteo.com/v1/forecast?latitude=40.4168&longitude=-3.7038&hourly=temperature_2m,weather_code,cloud_cover,wind_speed_10m&timezone=Europe%2FMadrid&past_days=1&forecast_days=4';
+async function fetchWx(force){const c=S.clima;if(!force&&c&&c.at&&Date.now()-Date.parse(c.at)<5*3600e3&&Array.isArray(c.t)&&c.t.includes(madHour()))return;
+ try{const r=await fetch(OMURL,{cache:'no-store'});if(!r.ok)return;const j=await r.json(),h=j.hourly;if(!h||!Array.isArray(h.time))return;
+  S.clima={src:'open-meteo',at:new Date().toISOString(),t:h.time,temp:h.temperature_2m,code:h.weather_code,cloud:h.cloud_cover,wind:h.wind_speed_10m};refreshWx();applyWorld()}catch(e){}}
+setTimeout(()=>fetchWx(),4000);setInterval(()=>fetchWx(),90*60e3);
+const apiKey=()=>{try{return localStorage.getItem(KEYLS)||''}catch(e){return''}};
+async function apiSample(msgs,{tools,onText}={}){const key=apiKey();if(!key)throw Object.assign(new Error('sin clave'),{code:'not_granted'});
+ const defs=(tools||[]).map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema}));
+ const sys='Eres Leif, el consejero vikingo del pueblo de la persona, que es su organizador personal (proyectos = casas largas, tareas = piedras rúnicas, ideas = barcos, hábitos = braseros). Responde siempre en español, con calidez y brevedad (normalmente 2 a 5 frases), y usa las herramientas cuando te pidan crear, completar o cambiar algo.';
+ const conv=msgs.map(m=>({role:m.role,content:m.content}));let text='';
+ for(let turn=0;turn<6;turn++){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:'claude-opus-5-5',max_tokens:2048,system:sys,tools:defs,fallbacks:'default',messages:conv})});
+  if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}throw Object.assign(new Error(m||('HTTP '+r.status)),{code:r.status===429?'rate_limited':r.status===401?'bad_key':'api'})}
+  const res=await r.json();
+  if(res.stop_reason==='refusal')return{text:text||'Eso no puedo hacerlo, mi jarl. Pregúntame otra cosa.'};
+  const said=(res.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');if(said){text+=(text?'\n\n':'')+said;onText&&onText({text})}
+  const uses=(res.content||[]).filter(b=>b.type==='tool_use');if(res.stop_reason!=='tool_use'||!uses.length)break;
+  conv.push({role:'assistant',content:res.content});const out=[];
+  for(const u of uses){const t=(tools||[]).find(x=>x.name===u.name);let c,err=false;try{c=JSON.stringify(t?await t.execute(u.input||{}):{error:'herramienta desconocida'})}catch(e){c=String(e&&e.message||e);err=true}out.push({type:'tool_result',tool_use_id:u.id,content:c,is_error:err})}
+  conv.push({role:'user',content:out})}
+ return{text}}
+function useKeyAi(){if(sampleFn&&sampleFn!==apiSample)return;if(apiKey()){sampleFn=apiSample;aiOn=true}else if(sampleFn===apiSample){sampleFn=null;aiOn=false}setAi()}
+function download(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportData(){download('fartothewest-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'FarToTheWest',v:1,at:new Date().toISOString(),items:[...S.items.values()],settings:S.settings,leif:S.leif},null,1));toast('Copia de tu pueblo descargada.')}
+async function importData(file){try{const j=JSON.parse(await file.text());if(!j||!Array.isArray(j.items))throw 0;let n=0;
+ for(const it of j.items){if(!it||!it.id||!it.type)continue;const cur=S.items.get(it.id);if(cur&&(cur.updatedAt||0)>(it.updatedAt||0))continue;await put({...it});n++}
+ if(j.settings&&typeof j.settings==='object'){S.settings={...S.settings,...j.settings};await putSettings()}
+ if(j.leif&&Array.isArray(j.leif.mem)){const seen=new Set(S.leif.mem.map(m=>m.t));for(const m of j.leif.mem)if(m&&m.t&&!seen.has(m.t))S.leif.mem.push(m);await putLeif()}
+ toast(`Importado: ${n} elementos.`);renderTown()}catch(e){toast('Ese archivo no es una copia de FarToTheWest.')}}
+function openExt(u){window.open(u,'_blank','noopener')}
+function openReq(){setMenu(false);$('#reqP').hidden=false;$('#reqKind').value='mejora';setTimeout(()=>$('#reqT').focus(),30)}
+function sendReq(e){e&&e.preventDefault();const t=$('#reqT').value.trim(),d=$('#reqD').value.trim();if(!t){$('#reqT').focus();return}
+ const kind=$('#reqKind').value,body=(d||t)+'\n\n---\nTipo: '+kind+'\nDesde: '+(INAPP?'app de escritorio':'navegador')+' · '+new Date().toLocaleString('es-ES',{timeZone:'Europe/Madrid'});
+ openExt(`https://github.com/${REPO}/issues/new?labels=mejora&title=${encodeURIComponent(t)}&body=${encodeURIComponent(body)}`);
+ $('#reqP').hidden=true;$('#reqT').value='';$('#reqD').value='';toast('Se ha abierto tu petición en GitHub: pulsa «Create» para enviarla. Llegará a la app sola en unas horas.')}
+function renderApp(){const k=apiKey();$('#tKey').value=k?'••••••••'+k.slice(-4):'';$('#tKeyS').textContent=sampleFn&&sampleFn!==apiSample?'Leif ya piensa con Claude aquí: no necesitas clave.':k?'Leif piensa con tu clave de Claude.':'Sin clave, Leif responde en modo sencillo.'}
+$('#tKeySave').onclick=()=>{const v=$('#tKey').value.trim();if(v.startsWith('••'))return;try{v?localStorage.setItem(KEYLS,v):localStorage.removeItem(KEYLS)}catch(e){}useKeyAi();renderApp();toast(v?'Clave guardada solo en este equipo.':'Clave borrada.')};
+$('#tExport').onclick=exportData;$('#tImport').onclick=()=>$('#tImportF').click();$('#tImportF').onchange=e=>{const f=e.target.files[0];if(f)importData(f);e.target.value=''};
+$('#tReq').onclick=()=>{$('#town').hidden=true;openReq()};$('#btnReq').onclick=openReq;$('#reqX').onclick=()=>$('#reqP').hidden=true;$('#reqCancel').onclick=()=>$('#reqP').hidden=true;
+$('#reqP').addEventListener('click',e=>{if(e.target.id==='reqP')$('#reqP').hidden=true});$('#reqForm').addEventListener('submit',sendReq);
+$('#reqList').onclick=()=>openExt(`https://github.com/${REPO}/issues`);
 
 initStore();initAi();initVoice();
 

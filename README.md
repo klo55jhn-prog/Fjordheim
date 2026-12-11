@@ -29,17 +29,42 @@ Organizador personal en forma de pueblo vikingo en 3D, hecho con [Three.js](http
 - Aurora boreal de noche; si eliges el clima «según carga», la nieve y la niebla aumentan con tu trabajo.
 - Música y sonido ambiente generados en el navegador; voz de Leif con síntesis de voz.
 
-## Uso
+## App de escritorio (Windows, Mac y Linux)
 
-Es una sola página: abre `index.html` en un navegador moderno (Chrome, Edge o Firefox) o sírvela con cualquier servidor estático, por ejemplo:
+Descarga el instalador de la última versión en **[Releases](https://github.com/klo55jhn-prog/Fjordheim/releases/latest)**:
+
+- Windows: `FarToTheWest-Setup-x.y.z.exe`
+- Mac: `FarToTheWest-x.y.z-arm64.dmg` (Apple Silicon) o `-x64.dmg` (Intel). La app no está firmada: la primera vez, clic derecho → Abrir.
+- Linux: `FarToTheWest-x.y.z.AppImage`
+
+### Se actualiza sola
+
+La app es una carcasa ligera (Electron, carpeta `desktop/`) que, al abrirse y cada 15 minutos, descarga el `index.html` más reciente de este repositorio. Cada cambio subido a `main` llega a la app sin reinstalar nada: si está abierta, aparece el aviso «Hay una versión nueva de tu pueblo · Actualizar ahora». Sin internet usa la última versión guardada. La propia carcasa también se actualiza sola en Windows y Linux.
+
+### Pedir cambios desde la app
+
+En **Más → Pedir un cambio** (o en «Mi pueblo») describes lo que quieres. Se abre una petición (issue con la etiqueta `mejora`) en este repositorio; una tarea programada la aplica, la sube a `main` y cierra la petición. La app la recibe sola.
+
+### Datos y Leif
+
+- Los datos se guardan en el equipo. En «Mi pueblo» puedes **exportar** e **importar** una copia (JSON), por ejemplo para pasar tu pueblo de claude.ai a la app.
+- El tiempo de Madrid se descarga directamente de Open-Meteo.
+- Leif responde en modo sencillo; si pegas una clave de la API de Claude en «Mi pueblo», piensa con IA (la clave se guarda solo en ese equipo).
+
+### Compilar
 
 ```bash
-python3 -m http.server 8000
+cd desktop
+npm ci
+npm start          # probar
+npm run dist       # crear el instalador en desktop/dist
 ```
 
-y entra en <http://localhost:8000>.
+Para publicar una versión nueva de la carcasa: cambia `version` en `desktop/package.json` y sube una etiqueta `vX.Y.Z`. GitHub Actions (`.github/workflows/app.yml`) compila para Windows, Mac y Linux y publica la release.
 
-Fuera de claude.ai el tiempo de Madrid no se actualiza solo, los datos se guardan en el `localStorage` del navegador y Leif funciona en modo sencillo (sin IA y sin dictado). Dentro de claude.ai, como artifact, guarda los datos en tu cuenta, Leif usa IA y puedes hablarle por voz.
+## En el navegador
+
+También es una sola página: abre `index.html` en un navegador moderno o sírvela con `python3 -m http.server 8000`. Dentro de claude.ai, como artifact, guarda los datos en tu cuenta, Leif usa IA y puedes hablarle por voz.
 
 ## Teclas
 
