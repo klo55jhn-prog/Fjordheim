@@ -1045,8 +1045,8 @@ async function apiSample(msgs,{tools,onText}={}){const key=apiKey();if(!key)thro
   conv.push({role:'user',content:out})}
  return{text}}
 function useKeyAi(){if(sampleFn&&sampleFn!==apiSample)return;if(apiKey()){sampleFn=apiSample;aiOn=true}else if(sampleFn===apiSample){sampleFn=null;aiOn=false}setAi()}
-function download(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function exportData(){download('fartothewest-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'FarToTheWest',v:1,at:new Date().toISOString(),items:[...S.items.values()],settings:S.settings,leif:S.leif},null,1));toast('Copia de tu pueblo descargada.')}
+async function download(name,txt){try{const dl=window.claude?.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:name,data:txt});return}}catch(e){if(e&&/declin|cancel|abort/i.test(String(e.code||e.message)))return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function exportData(){await download('fartothewest-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'FarToTheWest',v:1,at:new Date().toISOString(),items:[...S.items.values()],settings:S.settings,leif:S.leif},null,1));toast('Copia de tu pueblo descargada.')}
 async function importData(file){try{const j=JSON.parse(await file.text());if(!j||!Array.isArray(j.items))throw 0;let n=0;
  for(const it of j.items){if(!it||!it.id||!it.type)continue;const cur=S.items.get(it.id);if(cur&&(cur.updatedAt||0)>(it.updatedAt||0))continue;await put({...it});n++}
  if(j.settings&&typeof j.settings==='object'){S.settings={...S.settings,...j.settings};await putSettings()}
